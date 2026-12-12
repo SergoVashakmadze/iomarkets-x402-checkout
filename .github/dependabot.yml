@@ -1,34 +1,52 @@
-# Dependabot config.
+# Dependabot: security fixes only, one grouped PR per ecosystem.
 #
-# ONE grouped PR per ecosystem per week. The group deliberately uses
-# `patterns: ["*"]` with NO `update-types` filter: a group restricted to
-# minor+patch leaves every MAJOR update to open its own PR, which on this
-# estate produced 17 unreviewed PRs the moment the config landed.
+# Operator decision 2026-12-12: the weekly "all-dependencies" version-update
+# groups are dropped. They produced PRs nobody merged while alerts kept arriving.
+# Now:
 #
-# `cooldown.default-days: 7` enforces the supply-chain policy - nothing
-# younger than a week is ever proposed. Security updates are unaffected by
-# this file; they still arrive immediately and separately.
+# - open-pull-requests-limit: 0 turns OFF routine version-bump PRs. Security
+#   updates are not affected by that limit and still open.
+# - The "security" group puts every security fix for an ecosystem into ONE PR.
+# - .github/workflows/dependabot-automerge.yml merges those PRs once every check
+#   on them has passed (patch/minor only; a major waits for a human).
+#   The "CI build" workflow (typecheck + vitest for the API, build + vitest for
+#   web/) is the gate. Merging deploys nothing: production is a Docker image
+#   built and run by hand on the host (Dockerfile, deploy/).
+# - Transitive npm fixes Dependabot cannot make itself go into package.json
+#   pnpm.overrides (narrow, same-major ranges).
+#
+# The 7-day cooldown is gone with the version updates; it never applied to
+# security updates. web/bunfig.toml still holds its own 24h minimumReleaseAge.
 version: 2
 updates:
-- package-ecosystem: npm
-  directory: /
-  schedule:
-    interval: weekly
-  cooldown:
-    default-days: 7
-  open-pull-requests-limit: 2
-  groups:
-    all-dependencies:
-      patterns:
-      - '*'
-- package-ecosystem: bun
-  directory: /web
-  schedule:
-    interval: weekly
-  cooldown:
-    default-days: 7
-  open-pull-requests-limit: 2
-  groups:
-    all-dependencies:
-      patterns:
-      - '*'
+  # The API server (pnpm-lock.yaml).
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  # The /pay console (web/bun.lock).
+  - package-ecosystem: bun
+    directory: "/web"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]

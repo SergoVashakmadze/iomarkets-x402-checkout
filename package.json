@@ -37,7 +37,7 @@
     "account": "tsx scripts/account.ts"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.5",
+    "@hono/node-server": "^2.1.11",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@noble/ed25519": "^3.2.0",
     "@noble/hashes": "^2.4.0",
@@ -47,19 +47,21 @@
     "@x402/hono": "^2.29.0",
     "algosdk": "^3.9.0",
     "dotenv": "^18.0.9",
-    "hono": "^4.13.14",
+    "hono": "^4.13.24",
     "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
     "typescript": "^7.0.2",
+    "vite": "^7.3.7",
     "vitest": "^5.0.5"
   },
-  "_comment_pnpm_overrides": "qs arrives transitively (@modelcontextprotocol/sdk -> express -> body-parser). Two moderate advisories on 6.15.x: an array-limit bypass via bracket-key comma parsing, and a DoS via attacker-controlled isBuffer. Both are about parsing an attacker-supplied query string, and NOTHING here runs express — the MCP transport is WebStandardStreamableHTTP mounted in Hono, so express ships as dead weight and the vulnerable path is never reached. Pinned forward anyway: an unreachable vulnerability is still a vulnerability once someone wires a second transport, and a clean alert list is what makes the next alert legible.",
+  "_comment_pnpm_overrides": "qs arrives transitively (@modelcontextprotocol/sdk -> express -> body-parser). Two moderate advisories on 6.15.x: an array-limit bypass via bracket-key comma parsing, and a DoS via attacker-controlled isBuffer. Both are about parsing an attacker-supplied query string, and NOTHING here runs express — the MCP transport is WebStandardStreamableHTTP mounted in Hono, so express ships as dead weight and the vulnerable path is never reached. Pinned forward anyway: an unreachable vulnerability is still a vulnerability once someone wires a second transport, and a clean alert list is what makes the next alert legible. ws 8 arrives via viem/isows from @x402/extensions and was held at 8.21 by the lockfile; its security fix (8.23.0) is forced here with a range that stays inside major 8. vite is vitest's PEER dependency, which overrides do not reach, so it is a direct devDependency at ^7.3.7 instead (same major vitest was already using).",
   "pnpm": {
     "overrides": {
-      "qs": "^6.16.0"
+      "qs": "^6.16.0",
+      "ws@>=8.0.0 <8.23.0": "^8.23.0"
     }
   }
 }
