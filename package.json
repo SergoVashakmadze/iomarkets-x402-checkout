@@ -37,7 +37,7 @@
     "account": "tsx scripts/account.ts"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.5",
+    "@hono/node-server": "^2.1.6",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@noble/ed25519": "^3.2.0",
     "@noble/hashes": "^2.4.0",
