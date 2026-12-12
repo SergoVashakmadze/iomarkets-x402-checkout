@@ -1,0 +1,63 @@
+name: CI build
+
+# Typecheck + test the API and build + test the /pay console on EVERY pull
+# request. This repo had no workflows at all, so nothing checked that a
+# dependency bump still built. This is also the gate Dependabot auto-merge
+# waits on. Mirrors the Dockerfile: pnpm 10.30.0 for the root, bun 1.4 for web/.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: Typecheck + vitest (API)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      # Pinned to package.json's packageManager field.
+      - name: Install pnpm
+        run: npm install -g pnpm@10.30.0
+
+      # Lockfile-only, no lifecycle scripts (no native modules; see Dockerfile).
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: vitest
+        run: pnpm test
+
+  web:
+    name: Build + vitest (web)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - name: vitest
+        run: bun run test

@@ -1,0 +1,70 @@
+# Merge Dependabot PRs automatically once every check on them has passed.
+#
+# These repos are private on GitHub Free, so branch protection (and GitHub's own
+# auto-merge button) is unavailable. This workflow stands in for it. It runs
+# whenever any workflow finishes on a Dependabot PR, then merges only when ALL
+# of these hold:
+#   - the PR was opened by Dependabot and its head is the commit being checked,
+#   - every check run and commit status on that commit has finished, at least one
+#     exists besides this workflow, and none failed, was cancelled or timed out,
+#   - no update in it is a semver-major (those wait for a human).
+# It waits up to 15 minutes for checks that are still running.
+name: Dependabot auto-merge
+
+on:
+  workflow_run:
+    workflows: ["CI build"]   # every workflow that runs on pull_request
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  statuses: read
+
+concurrency:
+  group: dependabot-automerge-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge if every check passed and the update is patch/minor
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          pr=$(gh pr list -R "$REPO" --head "$BRANCH" --state open \
+                 --json number,author,headRefOid \
+                 --jq ".[] | select(.author.login == \"app/dependabot\" and .headRefOid == \"$SHA\") | .number")
+          if [ -z "$pr" ]; then echo "No open Dependabot PR at $SHA."; exit 0; fi
+
+          # Wait up to 15 min: checks from GitHub Apps (e.g. Socket) finish without
+          # starting a workflow run, so nothing else would re-trigger this job.
+          for _ in $(seq 1 30); do
+            runs=$(gh api --paginate "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+                     --jq '.check_runs[] | select(.name != "merge") | "\(.status) \(.conclusion // "-") \(.name)"')
+            statuses=$(gh api "repos/$REPO/commits/$SHA/status" --jq '.statuses[] | "\(.state) \(.context)"')
+            if grep -qE '^completed (failure|cancelled|timed_out|action_required|stale) ' <<<"$runs" \
+               || grep -qE '^(failure|error) ' <<<"$statuses"; then
+              echo "A check failed; not merging."; echo "$runs"; echo "$statuses"; exit 0; fi
+            if [ -n "$runs$statuses" ] && ! grep -qv '^completed ' <<<"$runs" \
+               && ! grep -q '^pending ' <<<"$statuses"; then
+              ready=1; break; fi
+            sleep 30
+          done
+          echo "check runs:"; echo "$runs"; echo "statuses:"; echo "${statuses:-none}"
+          [ "${ready:-0}" = 1 ] || { echo "Checks did not finish within 15 min; not merging."; exit 0; }
+
+          msgs=$(gh api "repos/$REPO/pulls/$pr/commits" --jq '.[].commit.message')
+          if grep -q 'update-type: version-update:semver-major' <<<"$msgs"; then
+            echo "PR #$pr contains a major update; leaving it for review."; exit 0; fi
+
+          gh pr merge -R "$REPO" "$pr" --squash --match-head-commit "$SHA"
