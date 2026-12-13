@@ -2,8 +2,7 @@ name: CI build
 
 # Typecheck + test the API and build + test the /pay console on EVERY pull
 # request. This repo had no workflows at all, so nothing checked that a
-# dependency bump still built. This is also the gate Dependabot auto-merge
-# waits on. Mirrors the Dockerfile: pnpm 10.30.0 for the root, bun 1.4 for web/.
+# dependency bump still built. A person checks this before merging a Dependabot PR (nothing auto-merges since 2026-12-13). Mirrors the Dockerfile: pnpm 10.30.0 for the root, bun 1.4 for web/.
 
 on:
   pull_request:
