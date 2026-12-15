@@ -416,7 +416,7 @@ footer .bottom .fine{font-size:.75rem;color:#6B7280;font-weight:300;margin-top:.
     <div class="facts"><span><b>On-chain</b> settlement</span><span><b>Travel</b> eSIMs</span><span><b>Mobile</b> top-ups</span><span><b>ed25519</b> signed receipts</span><span><b>Per-order</b> limits</span></div>
   </div>
   <div class="hero-side">
-    <img class="logo-hero" src="${BRAND_ASSETS.logo}" alt="IoMarkets — I@MRKET$ over a circuit board" width="340" height="374">
+    <img class="logo-hero" src="${BRAND_ASSETS.logo}" alt="IoMarkets — I@MRKET$ over a circuit board" width="340" height="365">
     <div class="ticket" id="ticket" hidden>
       <div class="row"><span class="k">Latest pilot order</span><span class="v" id="t-status"></span></div>
       <div class="row"><span class="k">What</span><span class="v" id="t-what"></span></div>
