@@ -155,7 +155,8 @@ export const BRAND_ASSETS = {
  *  "IoMarkets Ecosystem" dropdown (iomarkets.news header). This site is the `current` row. */
 const ECOSYSTEM: ReadonlyArray<{ name: string; description: string; href: string; icon: string; current?: boolean }> = [
   { name: "IoMarkets.org", description: "Organization", href: "https://iomarkets.org", icon: "🏛️" },
-  { name: "IoMarkets.io", description: "Universal Exchange", href: "https://iomarkets.io", icon: "📈" },
+  { name: "IoMarkets.com", description: "Universal Exchange", href: "https://iomarkets.com", icon: "📈" },
+  { name: "IoMarkets.io", description: "Universal Tokenization Platform", href: "https://iomarkets.io", icon: "🪙" },
   { name: "IoMarkets.money", description: "Digital Money, Stablecoins & Payments", href: "https://iomarkets.money", icon: "💰" },
   { name: "IoMarkets.app", description: "Real-World Checkout for AI Agents", href: "/", icon: "🛒", current: true },
   { name: "IoMarkets.xyz", description: "Digital Collectibles & NFT Platform", href: "https://iomarkets.xyz", icon: "🎨" },
