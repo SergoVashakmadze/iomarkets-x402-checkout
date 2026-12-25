@@ -168,6 +168,8 @@ const ECOSYSTEM: ReadonlyArray<{ name: string; description: string; href: string
   { name: "IoMarkets.tv", description: "Global Financial News Television", href: "https://iomarkets.tv", icon: "📺" },
   { name: "IoMarkets.news", description: "Global Online Financial News", href: "https://iomarkets.news", icon: "📰" },
   { name: "IoMarkets.tech", description: "Financial Technology Solutions", href: "https://iomarkets.tech", icon: "⚙️" },
+  { name: "IoMarkets.dev", description: "Developer Tools for the Agent Era", href: "https://iomarkets.dev", icon: "🛠️" },
+  { name: "IoMarkets.law", description: "Legal Tools & Contract Intelligence", href: "https://iomarkets.law", icon: "⚖️" },
   { name: "DipBuyer AI", description: "AI Agent for Value Investing", href: "https://dipbuyer.ai", icon: "🎯" },
   { name: "Merchants of London", description: "Merchant Bank & MFO", href: "https://merchants.london", icon: "🏦" },
 ];
