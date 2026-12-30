@@ -593,7 +593,7 @@ GET  ${esc(f.base)}/v1/orders/ord_…
     <div><h4>Follow Us</h4><ul>${SOCIAL.map(([n, u, i]) => `<li><a class="soc" href="${u}" target="_blank" rel="noopener noreferrer">${SOCIAL_ICONS[i]}${n}</a></li>`).join("")}</ul></div>
   </div>
   <div class="bottom">
-    <p class="by">Built with ❤️ by <a href="https://www.linkedin.com/in/sergovashakmadze/" target="_blank" rel="noopener noreferrer">Sergo Vashakmadze</a></p>
+    <p class="by">Built with ❤️ by <a href="https://sergovashakmadze.com/" target="_blank" rel="noopener noreferrer">Sergo Vashakmadze</a></p>
     <p class="cp">© 2026 IoMarkets<sup>®</sup> All rights reserved</p>
     <p class="fine">Built for the <a href="https://algorand.co/global-x402-challenge">Global x402 Challenge</a>. Settlement via the GoPlausible x402 facilitator on Algorand ${esc(f.network)}${f.payTo ? ` · payTo <code>${esc(f.payTo)}</code>` : ""}. International payments are executed by licensed partners; IoMarkets never holds or moves fiat. <a href="/agent.md">agent.md</a> · <a href="/receipts.md">Receipt spec</a> · <a href="/verify">Verify</a> · <a href="/v1/ledger">Ledger</a> · <a href="/fund">Fund</a></p>
   </div>
